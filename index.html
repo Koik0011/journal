@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Журнал класса</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap">
+<style>
+/* Layout: one column, sticky class + section bars, cards for forms, wide tables scroll inside their own box.
+   Palette: school-journal inks. Blue ink for grades, red pen for absences and 2s, chalk-green for done. */
+:root{
+  --bg:#f3f5f9;--card:#ffffff;--ink:#192033;--mut:#5a6479;--line:#dde2ec;--line2:#eceff5;
+  --ac:#2a49c9;--acs:#e7ecff;--acfg:#ffffff;
+  --red:#c7303b;--reds:#fdebed;--grn:#17835a;--grns:#e3f4ec;--amb:#a8680d;--ambs:#fdf0d6;
+  --f-disp:'Literata',Georgia,'Times New Roman',serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --sh:0 1px 2px rgba(25,32,51,.06),0 6px 18px rgba(25,32,51,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151d;--card:#1a1f2b;--ink:#e8ebf3;--mut:#9aa3b8;--line:#2b3243;--line2:#232a39;
+  --ac:#8da0ff;--acs:#232b4d;--acfg:#10142a;
+  --red:#ff8089;--reds:#3b1f25;--grn:#4fd39a;--grns:#17332a;--amb:#f0b64f;--ambs:#3a2f16;
+  --sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151d;--card:#1a1f2b;--ink:#e8ebf3;--mut:#9aa3b8;--line:#2b3243;--line2:#232a39;
+  --ac:#8da0ff;--acs:#232b4d;--acfg:#10142a;
+  --red:#ff8089;--reds:#3b1f25;--grn:#4fd39a;--grns:#17332a;--amb:#f0b64f;--ambs:#3a2f16;
+  --sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-block:0 96px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+#app{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-disp);font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(22px,5vw,30px);line-height:1.15}
+h2{font-size:18px;margin-bottom:10px}
+h3{font-size:15px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mu{color:var(--mut)}
+.sm{font-size:13px}
+.grow{flex:1 1 180px;min-width:0}
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:space-between;align-items:flex-end;padding:20px 0 10px}
+.top .sub{color:var(--mut);margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+.seg2 button{border:0;background:none;padding:7px 14px;font-weight:600;font-size:13px;color:var(--mut)}
+.seg2 button[aria-pressed="true"]{background:var(--ac);color:var(--acfg)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+.chip.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+.chip.ro{color:var(--mut);cursor:default}
+/* bars */
+.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 4px}
+.pills button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.pills button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pills.cl button.on{background:var(--ac);border-color:var(--ac);color:var(--acfg)}
+.pills .add{border-style:dashed;color:var(--mut)}
+.who{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--mut);font-size:14px}
+.who select{max-width:100%}
+/* cards + forms */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:var(--sh)}
+.card>h2:first-child{margin-top:0}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label,.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500;min-width:0}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:40px;width:100%;color:var(--ink)}
+textarea{resize:vertical;min-height:72px}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--ac)}
+.btn{background:var(--ac);color:var(--acfg);border:0;border-radius:10px;padding:10px 16px;font-weight:600;min-height:40px}
+.btn.sec{background:var(--acs);color:var(--ac)}
+.btn.ghost{background:none;color:var(--mut);border:1px solid var(--line)}
+.btn.red{background:var(--reds);color:var(--red)}
+.btn.sm{padding:6px 12px;min-height:32px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:default}
+.empty{text-align:center;padding:36px 16px;color:var(--mut)}
+.empty h2{color:var(--ink)}
+.note{background:var(--ambs);color:var(--amb);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+/* lessons */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.lc{flex:none;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-width:92px;display:flex;flex-direction:column;gap:0;line-height:1.3}
+.lc span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.lc em{font-style:normal;color:var(--mut);font-size:12px;margin-top:2px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc.on{border-color:var(--ac);background:var(--acs)}
+.shead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.shead h2{margin:0 0 6px}
+.topic{font-weight:500;min-width:min(320px,100%)}
+.topicr{color:var(--mut)}
+.sacts{display:flex;gap:8px;flex-wrap:wrap}
+.srow{display:grid;grid-template-columns:minmax(120px,1.2fr) auto 72px;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+.srow.me,tr.me td{background:var(--acs)}
+.srow .nm{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.sg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.sg button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600;color:var(--mut);min-height:34px}
+.sg button.on.p{background:var(--grns);border-color:var(--grn);color:var(--grn)}
+.sg button.on.a{background:var(--reds);border-color:var(--red);color:var(--red)}
+.sg button.on.l{background:var(--ambs);border-color:var(--amb);color:var(--amb)}
+.sg button.on.e{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+.sg button.on.y{background:var(--grns);border-color:var(--grn);color:var(--grn)}
+.sg button.on.h{background:var(--ambs);border-color:var(--amb);color:var(--amb)}
+.sg button.on.n{background:var(--reds);border-color:var(--red);color:var(--red)}
+.gin{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;padding:6px}
+.hwq{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.st.p{background:var(--grns);color:var(--grn)}.st.a{background:var(--reds);color:var(--red)}
+.st.l{background:var(--ambs);color:var(--amb)}.st.e{background:var(--acs);color:var(--ac)}
+.st.y{background:var(--grns);color:var(--grn)}.st.h{background:var(--ambs);color:var(--amb)}.st.n{background:var(--reds);color:var(--red)}
+.gv{font-family:var(--f-disp);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.g5{color:var(--grn)}.g4{color:var(--ac)}.g3{color:var(--amb)}.g2,.g1{color:var(--red)}
+.apx{font-weight:500;color:var(--mut)}
+@media (max-width:560px){.srow{grid-template-columns:1fr 72px}.srow .sg{grid-column:1/-1;order:3}}
+/* journal grid */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-width:100%}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.grid th,.grid td{padding:8px 10px;border-bottom:1px solid var(--line2);text-align:center;white-space:nowrap}
+.grid thead th{background:var(--bg);font-size:12px;color:var(--mut);font-weight:600;position:sticky;top:0}
+.grid th:first-child,.grid td:first-child{position:sticky;left:0;text-align:left;background:var(--card);z-index:1;font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;box-shadow:1px 0 0 var(--line)}
+.grid thead th:first-child{background:var(--bg)}
+.grid tr.me td:first-child{background:var(--acs)}
+.grid td.abs{color:var(--red);font-weight:700}.grid td.exc{color:var(--mut)}.grid td.late{color:var(--amb);font-weight:700}
+.grid td.tcol,.grid th.tcol{border-left:1px solid var(--line);background:color-mix(in srgb,var(--acs) 45%,transparent)}
+.grid td.sum{font-weight:700}
+.lt{font-style:normal;font-size:11px;color:var(--amb);margin-right:2px;vertical-align:super}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:13px;margin:8px 2px}
+/* homework + tests */
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.file{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:13px;max-width:100%}
+.file a{color:var(--ac);overflow-wrap:anywhere}
+.file img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.hwtext{white-space:pre-wrap;overflow-wrap:anywhere}
+.hwtext a,.ref a{color:var(--ac)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--bg)}
+.q .qh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.q .qh b{font-family:var(--f-disp)}
+.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.ref{border-left:3px solid var(--ac);padding:4px 0 4px 12px;margin:8px 0}
+.ref p{margin:4px 0;display:flex;gap:8px;align-items:flex-start}
+.ref p span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tcard{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0}
+.tcard.on{border-color:var(--ac);background:var(--acs)}
+.tcard b{font-family:var(--f-disp)}
+.sum3{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);min-width:96px}
+.kpi b{display:block;font-family:var(--f-disp);font-size:22px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mut)}
+.trow{display:grid;grid-template-columns:minmax(120px,1fr) 90px 56px 56px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line2)}
+.trow .nm{font-weight:600;overflow-wrap:anywhere}
+.trow .ab{grid-column:1/-1;font-size:13px}
+.trow .c{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.thead{display:grid;grid-template-columns:minmax(120px,1fr) 90px 56px 56px;gap:8px;font-size:12px;color:var(--mut);font-weight:600}
+.thead span:not(:first-child){text-align:center}
+.dist{display:flex;gap:6px;flex-wrap:wrap}
+.dist span{border-radius:8px;padding:3px 10px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+/* rating */
+.me-card{border:1px solid var(--ac);background:var(--acs);border-radius:14px;padding:14px 16px;margin:12px 0}
+.me-card b{font-family:var(--f-disp)}
+.place{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.place.t1{background:#f5c542;border-color:#f5c542;color:#3a2b00}.place.t2{background:#cfd5df;border-color:#cfd5df;color:#222}.place.t3{background:#d9a273;border-color:#d9a273;color:#2b1700}
+.small{font-size:12px;color:var(--mut);font-weight:500}
+.tools2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tools2 select{width:auto}
+.nohw{display:flex;flex-wrap:wrap;gap:6px}
+.nohw span{background:var(--reds);color:var(--red);border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px}
+/* class settings */
+.srow2{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line2)}
+.srow2 input{flex:1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.cb{display:flex;flex-direction:row!important;align-items:center;gap:10px!important;color:var(--ink)!important;font-size:14px!important}
+/* save bar + toast */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#bar .in{max-width:1000px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:min(92vw,520px);font-size:14px;box-shadow:var(--sh)}
+/* print overlay */
+#printov{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.ptool{max-width:900px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ptool .hint{flex:1 1 100%;color:var(--mut);font-size:13px}
+.sheet{max-width:900px;margin:0 auto;background:#fff;color:#111;padding:28px 30px;border-radius:6px;box-shadow:var(--sh);font:14px/1.45 var(--f-body)}
+.sheet h1{font-size:22px;margin-bottom:2px;color:#111}
+.sheet .meta{color:#444;margin-bottom:14px}
+.sheet table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{border:1px solid #888;padding:5px 7px;text-align:center}
+.sheet th.nm,.sheet td.nm{text-align:left}
+.sheet .red{color:#b3141f;font-weight:700}.sheet .mu{color:#666}
+.sheet ol{padding-left:22px}.sheet li{margin:0 0 14px;break-inside:avoid}
+.sheet .ln{border-bottom:1px solid #777;height:22px}
+.sheet .key{color:#0b6b3a;font-weight:600}
+.sheet .fill{margin:6px 0 16px}
+@media print{
+  body{background:#fff;padding:0}
+  body::before,#app,#acct,#bar,#toast,.ptool{display:none!important}
+  #printov{position:static;overflow:visible;padding:0;background:#fff}
+  .sheet{box-shadow:none;border-radius:0;padding:0;max-width:none}
+}
+@media (prefers-reduced-motion:no-preference){.card,.lc,.btn{transition:background-color .15s,border-color .15s}}
+input[type=radio]{width:18px;height:18px;min-height:0;accent-color:var(--ac);flex:none}
+.srow2 input[type=checkbox]{flex:none}
+.trow .nm label.cb{margin-top:2px;font-size:12px!important;color:var(--mut)!important;font-weight:500}
+.grid th[data-a]{cursor:pointer}
+.mt{margin-top:12px}
+.sacts input[type=date],.frow input[type=date]{width:auto}
+
+.who label{flex-direction:row;font-size:14px;color:var(--mut)}
+.trow .nm label.cb input{width:16px;height:16px}
+/* auth + access */
+.auth{max-width:420px;margin:0 auto;padding-top:min(14vh,96px)}
+.auth h1{margin-bottom:4px}
+.auth form.card{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.okmsg{color:var(--grn);font-size:14px}
+.reccode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(20px,6vw,28px);font-weight:700;letter-spacing:.06em;text-align:center;border:2px dashed var(--ac);border-radius:12px;padding:16px 10px;background:var(--acs);color:var(--ac);user-select:all;overflow-wrap:anywhere}
+.accform{border:1px solid var(--ac);background:var(--acs);border-radius:12px;padding:12px;margin:8px 0}
+.acct-ov{position:fixed;inset:0;z-index:35;background:rgba(10,14,28,.55);overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.acct-ov .card{max-width:460px;margin:8vh auto 0}
+.acct-ov form{display:flex;flex-direction:column;gap:12px}
+.slips{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.slip{border:1px dashed #777;border-radius:6px;padding:10px 12px;break-inside:avoid;font-size:14px}
+.slip b{display:block;font-size:15px}
+.slip .cr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+@media (max-width:480px){.slips{grid-template-columns:1fr}}
+@media print{@page{margin:12mm}.acct-ov{display:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app"></div><div id="acct"></div><div id="printov" hidden></div><div id="bar" hidden></div><div id="toast" hidden role="status"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const D=document;
+const $=s=>D.querySelector(s);
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>(n<10?'0':'')+n;
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const MO=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>iso(new Date());
+const dparse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const dshort=s=>{const d=dparse(s);return d?p2(d.getDate())+'.'+p2(d.getMonth()+1):'—'};
+const dwd=s=>{const d=dparse(s);return d?WD[d.getDay()]:''};
+const dlong=s=>{const d=dparse(s);return d?WD[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()]:'без даты'};
+const num=(v,dg)=>(v==null||isNaN(v))?'—':(+v).toFixed(dg==null?0:dg).replace('.',',');
+const hashStr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)};
+const byDate=(a,b)=>(a.date||'').localeCompare(b.date||'')||0;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(_){}};
+const linkify=t=>e(t).replace(/(https:\/\/[^\s<]+)/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');
+
+/* ---------- state ---------- */
+let S={v:1,title:'Русский язык',classes:[]};
+let rev=0,SESS=null,TOKEN=null,can=false,tmpPass='';
+try{TOKEN=localStorage.getItem('sch-token')}catch(_){}
+const pref=lsGet('sch-pref')||{};
+const ui={cls:pref.cls||null,tab:pref.tab||'day',lesson:null,hw:null,test:null,who:{},scale:pref.scale||'5',pv:false,
+  dirty:false,saving:false,saveErr:'',conflict:false,arm:null,print:null,newcls:false,screen:'boot',acct:false,
+  users:{},accEdit:null,fresh:[],recovery:null,busy:false};
+const ed=()=>can&&!ui.pv;
+const savePref=()=>lsSet('sch-pref',{cls:ui.cls,tab:ui.tab,who:ui.who,scale:ui.scale});
+const cls=()=>S.classes.find(c=>c.id===ui.cls)||S.classes[0]||null;
+const stuName=(c,id)=>{const s=c.students.find(x=>x.id===id);return s?s.name:'—'};
+let armT=0;
+function ask(key){
+  if(ui.arm===key){ui.arm=null;clearTimeout(armT);return true}
+  ui.arm=key;clearTimeout(armT);armT=setTimeout(()=>{ui.arm=null;render()},4000);render();return false;
+}
+const armed=k=>ui.arm===k;
+function touch(){
+  ui.dirty=true;ui.saveErr='';
+  lsSet('sch-draft',{rev,s:S});
+  renderBar();scheduleSave();
+}
+let tT=0;
+function toast(m){
+  const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},4200);
+}
+
+/* ---------- calc ---------- */
+const DEF_SET={t5:85,t4:65,t3:45,t2:20,tw:2};
+function setOf(c){return Object.assign({},DEF_SET,c.set||{})}
+function grade5(c,pc){
+  const s=setOf(c),p=Math.round(pc*100)/100;
+  return p>=s.t5?5:p>=s.t4?4:p>=s.t3?3:p>=s.t2?2:1;
+}
+function tmax(t){
+  const q=(t.qs||[]).reduce((a,x)=>a+(+x.pts||0),0);
+  return q>0?q:(+t.max||0);
+}
+function tres(c,t,sid){
+  if(t.abs&&t.abs[sid])return {abs:true};
+  const p=t.pts&&t.pts[sid];
+  if(p===undefined||p===null||p==='')return null;
+  const m=tmax(t);if(!m)return null;
+  const pc=Math.max(0,Math.min(100,p/m*100));
+  return {pts:+p,pc,g5:grade5(c,pc),g100:Math.round(pc)};
+}
+function stats(c,sid){
+  const tw=setOf(c).tw;
+  let s5=0,s100=0,w=0,nl=0,nt=0,att=0,pr=0,ab=0,lt=0,ex=0,hn=0,hh=0,hy=0;
+  c.lessons.forEach(l=>{
+    const a=l.att&&l.att[sid];
+    if(a){att++;if(a==='p')pr++;else if(a==='a')ab++;else if(a==='l'){lt++;pr++}else if(a==='e')ex++}
+    const g=l.g&&l.g[sid];
+    if(g){s5+=g;s100+=g*20;w+=1;nl++}
+  });
+  c.tests.forEach(t=>{
+    const r=tres(c,t,sid);
+    if(r&&!r.abs){s5+=r.g5*tw;s100+=r.pc*tw;w+=tw;nt++}
+  });
+  c.hws.forEach(h=>{const d=h.done&&h.done[sid];if(d==='n')hn++;else if(d==='h')hh++;else if(d==='y')hy++});
+  return {a5:w?s5/w:null,a100:w?s100/w:null,nl,nt,att,pr,ab,lt,ex,hn,hh,hy};
+}
+function ranking(c){
+  const key=ui.scale==='5'?'a5':'a100',oth=ui.scale==='5'?'a100':'a5';
+  const rows=c.students.map(s=>({s,st:stats(c,s.id)}));
+  rows.sort((x,y)=>{
+    const a=x.st[key],b=y.st[key];
+    if(a==null&&b==null)return x.s.name.localeCompare(y.s.name,'ru');
+    if(a==null)return 1;if(b==null)return -1;
+    const d=Math.round(b*100)-Math.round(a*100);
+    if(d)return d;
+    const d2=(y.st[oth]||0)-(x.st[oth]||0);
+    return d2||x.s.name.localeCompare(y.s.name,'ru');
+  });
+  let place=0,prev=null,i=0;
+  rows.forEach(r=>{
+    i++;
+    const v=r.st[key];
+    if(v==null){r.place=null;return}
+    const k=Math.round(v*100);
+    if(k!==prev){place=i;prev=k}
+    r.place=place;
+  });
+  return rows;
+}
+const gcls=(c,v)=>v==null?'':'g'+(ui.scale==='5'?Math.round(v):grade5(c,v));
+const avgTxt=(st)=>ui.scale==='5'?num(st.a5,2):num(st.a100,0);
+const avgTxtOther=(st)=>ui.scale==='5'?num(st.a100,0):num(st.a5,2);
+const ATT={p:['Был','p'],a:['Не был','a'],l:['Опоздал','l'],e:['Уваж.','e']};
+const HWS={y:['Сделал','y'],h:['Частично','h'],n:['Не сделал','n']};
+/* ---------- views ---------- */
+const scaleSeg=()=>`<div class="seg2" role="group" aria-label="Шкала"><button data-a="scale" data-v="5" aria-pressed="${ui.scale==='5'}">1–5</button><button data-a="scale" data-v="100" aria-pressed="${ui.scale==='100'}">0–100</button></div>`;
+const noStudents=()=>`<div class="card empty"><h2>В классе нет учеников</h2><p>${ed()?'Откройте вкладку «Класс» и вставьте список фамилий.':'Список учеников пока пуст.'}</p>${ed()?'<p class="mt"><button class="btn" data-a="tab" data-v="cls">Добавить учеников</button></p>':''}</div>`;
+const fld=(label,inner,cls)=>`<label class="${cls||''}">${label}${inner}</label>`;
+
+function header(){
+  const role=can
+    ?`<div class="seg2" role="group" aria-label="Режим"><button data-a="pv" data-v="0" aria-pressed="${!ui.pv}">Учитель</button><button data-a="pv" data-v="1" aria-pressed="${ui.pv}">Как у учеников</button></div>`
+    :'';
+  const me=SESS?`<span class="chip ro">${e(SESS.name||SESS.login)}</span>`:'';
+  return `<header class="top"><div><h1>${e(S.title)}</h1><p class="sub">${!ed()&&cls()?e(cls().name)+' · ':''}Журнал, домашние задания, тесты</p></div><div class="tools">${role}${me}${can?'':'<button class="chip" data-a="refresh">Обновить</button>'}<button class="chip" data-a="acct">Мой доступ</button><button class="chip" data-a="logout">Выйти</button></div></header>`;
+}
+
+function classBar(c){
+  const showCls=S.classes.length>1||ed();
+  const pills=showCls?'<div class="pills cl" role="tablist">'+S.classes.map(k=>`<button class="${k.id===c.id&&!ui.newcls?'on':''}" data-a="cls" data-id="${k.id}">${e(k.name)}</button>`).join('')+(ed()?'<button class="add" data-a="newcls">＋ Класс</button>':'')+'</div>':'';
+  const tabs=[['day','Урок'],['grid','Журнал'],['hw','ДЗ'],['tests','Тесты'],['rate','Рейтинг']].concat(ed()?[['cls','Класс']]:[]);
+  const tp='<div class="pills" role="tablist">'+tabs.map(t=>`<button class="${ui.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" role="tab" aria-selected="${ui.tab===t[0]}">${t[1]}</button>`).join('')+'</div>';
+  return `<div class="stick">${pills}${ui.newcls?'':tp}</div>`;
+}
+
+function newClassForm(first){
+  return `<div class="card"><h2>${first?'Создайте первый класс':'Новый класс'}</h2>
+  <div class="frow"><label class="grow">Название класса<input id="nc-name" placeholder="например, 7 «Б»" maxlength="40"></label></div>
+  <label class="fld mt">Ученики (по одному в строке, можно вставить список целиком)<textarea id="nc-list" rows="7" placeholder="Иванова Анна&#10;Петров Борис"></textarea></label>
+  <div class="sacts mt"><button class="btn" data-a="createClass">Создать класс</button>${first&&!S.classes.length?'<button class="btn sec" data-a="demo">Посмотреть на примере</button>':''}${!first?'<button class="btn ghost" data-a="cancelNew">Отмена</button>':''}</div></div>`;
+}
+function emptyAll(){
+  if(ed())return newClassForm(true)+`<p class="sm mu">Пример заполнится вымышленными учениками, его можно удалить во вкладке «Класс».</p>`;
+  return `<div class="card empty"><h2>Журнал пока пуст</h2><p>Вашего класса пока нет в журнале.</p></div>`;
+}
+
+/* --- day sheet --- */
+function pickLesson(c){
+  const L=c.lessons.slice().sort(byDate);
+  let l=L.find(x=>x.id===ui.lesson);
+  if(!l){const t=today();L.forEach(x=>{if(x.date<=t)l=x});l=l||L[L.length-1]||null;ui.lesson=l?l.id:null}
+  return l;
+}
+function vDay(c){
+  const L=c.lessons.slice().sort(byDate),l=pickLesson(c);
+  let h='<div class="chips">'+L.map(x=>`<button class="lc${l&&x.id===l.id?' on':''}" data-a="lesson" data-id="${x.id}"><b>${dshort(x.date)}</b><span>${dwd(x.date)}</span><em>${e(x.topic||'без темы')}</em></button>`).join('')+(ed()?'<button class="lc" data-a="newLesson"><b>＋ Урок</b><span>новый</span></button>':'')+'</div>';
+  if(!l)return h+`<div class="card empty"><h2>Уроков пока нет</h2><p>${ed()?'Нажмите «＋ Урок», чтобы отметить, кто пришёл.':'Учитель ещё не добавил уроки.'}</p></div>`;
+  if(!c.students.length)return h+noStudents();
+  const att=l.att||{},g=l.g||{};
+  const pres=c.students.filter(s=>att[s.id]==='p'||att[s.id]==='l').length;
+  const abs=c.students.filter(s=>att[s.id]==='a').length;
+  const due=c.hws.filter(x=>x.due===l.date);
+  h+=`<div class="card"><div class="shead"><div class="grow"><h2>${dlong(l.date)}</h2>`
+    +(ed()?`<input class="topic" id="topic-${l.id}" data-f="topic" value="${e(l.topic)}" placeholder="Тема урока" maxlength="120">`:`<p class="topicr">${e(l.topic||'Тема не указана')}</p>`)
+    +`<p class="sm mu mt">Пришли: ${pres} из ${c.students.length}${abs?` · не пришли: ${abs}`:''}</p></div>`
+    +(ed()?`<div class="sacts"><input type="date" id="ldate-${l.id}" data-f="ldate" value="${e(l.date)}" aria-label="Дата урока"><button class="btn sec sm" data-a="allHere">Все пришли</button><button class="btn red sm" data-a="delLesson">${armed('lesson')?'Точно удалить?':'Удалить урок'}</button></div>`:'')
+    +'</div>';
+  h+=c.students.map(s=>{
+    const a=att[s.id],gr=g[s.id],me=!ed()&&ui.who[c.id]===s.id;
+    let ctl,grd;
+    if(ed()){
+      ctl='<div class="sg">'+Object.keys(ATT).map(k=>`<button class="${ATT[k][1]}${a===k?' on':''}" data-a="att" data-s="${s.id}" data-v="${k}" aria-pressed="${a===k}">${ATT[k][0]}</button>`).join('')+'</div>';
+      grd=`<select id="g-${l.id}-${s.id}" data-f="lg" data-s="${s.id}" aria-label="Оценка: ${e(s.name)}"><option value="">—</option>${[5,4,3,2,1].map(n=>`<option${gr===n?' selected':''}>${n}</option>`).join('')}</select>`;
+    }else{
+      ctl=a?`<div class="sg"><span class="st ${ATT[a][1]}">${ATT[a][0]}</span></div>`:'<div class="sg"><span class="mu sm">не отмечено</span></div>';
+      grd=gr?`<span class="gv g${gr}">${gr}</span>`:'<span class="mu">—</span>';
+    }
+    const hl=due.map(x=>{
+      const d=x.done&&x.done[s.id];
+      return `<div class="hwq"><span>ДЗ «${e(x.title)}»:</span>`+(ed()
+        ?'<span class="sg">'+Object.keys(HWS).map(k=>`<button class="${HWS[k][1]}${d===k?' on':''}" data-a="hwmark" data-h="${x.id}" data-s="${s.id}" data-v="${k}">${HWS[k][0]}</button>`).join('')+'</span>'
+        :(d?`<span class="st ${HWS[d][1]}">${HWS[d][0]}</span>`:'<span class="mu">не отмечено</span>'))+'</div>';
+    }).join('');
+    return `<div class="srow${me?' me':''}"><div class="nm">${e(s.name)}</div>${ctl}<div class="gin">${grd}</div>${hl}</div>`;
+  }).join('');
+  h+=`<p class="sm mu mt">Оценка за урок: от 1 до 5. ${ed()?'Нажмите на статус ещё раз, чтобы снять отметку.':''}</p></div>`;
+  if(ed()&&!due.length)h+=`<p class="sm mu">Чтобы отметить здесь, кто сделал домашнее задание, во вкладке «ДЗ» поставьте «Сдать к уроку» на дату ${dshort(l.date)}.</p>`;
+  return h;
+}
+
+/* --- journal grid --- */
+function gridData(c){
+  const L=c.lessons.slice().sort(byDate),T=c.tests.slice().sort(byDate);
+  return {L,T};
+}
+function vGrid(c){
+  if(!c.students.length)return noStudents();
+  const {L,T}=gridData(c);
+  if(!L.length&&!T.length)return `<div class="card empty"><h2>Журнал пуст</h2><p>Здесь появятся уроки и тесты, когда вы их добавите.</p></div>`;
+  let h=`<div class="tools2">${scaleSeg()}<button class="btn sec sm" data-a="print" data-k="journal">Печать</button><button class="btn sec sm" data-a="csv" data-k="journal">Скачать .csv</button></div>`;
+  h+=`<div class="scroll"><table class="grid"><thead><tr><th>Ученик</th>${L.map(l=>`<th data-a="goLesson" data-id="${l.id}" title="${e(l.topic||'')}">${dshort(l.date)}</th>`).join('')}${T.map(t=>`<th class="tcol" data-a="goTest" data-id="${t.id}" title="${e(t.title)}">Тест ${dshort(t.date)}</th>`).join('')}<th>Ср.</th><th>Пр.</th><th>ДЗ−</th></tr></thead><tbody>`;
+  c.students.forEach(s=>{
+    const me=!ed()&&ui.who[c.id]===s.id,st=stats(c,s.id);
+    h+=`<tr${me?' class="me"':''}><td>${e(s.name)}</td>`;
+    L.forEach(l=>{
+      const a=l.att&&l.att[s.id],g=l.g&&l.g[s.id];
+      if(a==='a')h+='<td class="abs" title="Не был">н</td>';
+      else if(a==='e')h+='<td class="exc" title="Уважительная причина">у</td>';
+      else if(g)h+=`<td class="${a==='l'?'late':''}">${a==='l'?'<i class="lt">оп</i>':''}<span class="g${g}">${g}</span></td>`;
+      else h+=`<td class="mu${a==='l'?' late':''}">${a==='l'?'оп':'·'}</td>`;
+    });
+    T.forEach(t=>{
+      const r=tres(c,t,s.id);
+      if(!r)h+='<td class="tcol mu">·</td>';
+      else if(r.abs)h+='<td class="tcol abs">н/п</td>';
+      else h+=`<td class="tcol" title="${num(r.pts,1)} из ${tmax(t)}"><span class="g${r.g5}">${ui.scale==='5'?r.g5:r.g100}</span></td>`;
+    });
+    const v=ui.scale==='5'?st.a5:st.a100;
+    h+=`<td class="sum ${gcls(c,v)}">${avgTxt(st)}</td><td class="${st.ab?'abs':'mu'}">${st.ab||0}</td><td class="${st.hn?'abs':'mu'}">${st.hn||0}</td></tr>`;
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="legend"><span><b class="abs" style="color:var(--red)">н</b> не был</span><span><b>у</b> уважительная причина</span><span><b style="color:var(--amb)">оп</b> опоздал</span><span><b>н/п</b> не писал тест</span><span>Пр. — пропуски без причины</span><span>ДЗ− — не сделал домашнее задание</span></div>';
+  return h;
+}
+
+/* --- homework --- */
+const FILE_OK=['pdf','png','jpg','jpeg','gif','webp','txt','md','csv','json','mp4','webm'];
+function fileHtml(f,editable,hid){
+  const img=/^image\//.test(f.type||'');
+  return `<div class="file">${img?`<a href="#" data-a="openFile" data-id="${e(f.id)}"><img data-fid="${e(f.id)}" alt="${e(f.name)}"></a>`:''}<a href="#" data-a="openFile" data-id="${e(f.id)}">${e(f.name)}</a>${editable?`<button class="btn ghost sm" data-a="delFile" data-h="${hid}" data-id="${e(f.id)}" aria-label="Убрать файл">×</button>`:''}</div>`;
+}
+function pickHw(c){
+  const H=c.hws.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  let h=H.find(x=>x.id===ui.hw);
+  if(!h){h=H[0]||null;ui.hw=h?h.id:null}
+  return h;
+}
+function vHw(c){
+  const H=c.hws.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const h=pickHw(c);
+  let o=H.map(x=>{
+    const n=c.students.filter(s=>x.done&&x.done[s.id]==='n').length;
+    return `<button class="tcard${h&&x.id===h.id?' on':''}" data-a="hw" data-id="${x.id}"><span><b>${e(x.title||'Без названия')}</b><br><span class="sm mu">задано ${dshort(x.date)}${x.due?` · к уроку ${dshort(x.due)}`:''}</span></span><span class="sm mu">${n?`не сделали: ${n}`:''}</span></button>`;
+  }).join('');
+  if(ed())o+='<button class="btn sec" data-a="newHw">＋ Новое задание</button>';
+  if(!h)return (o||'')+(ed()?'':`<div class="card empty"><h2>Заданий пока нет</h2><p>Здесь появятся домашние задания.</p></div>`);
+  let card='';
+  const files=(h.files||[]).map(f=>fileHtml(f,ed(),h.id)).join('');
+  if(ed()){
+    card=`<div class="card"><div class="frow">${fld('Название',`<input id="hwt-${h.id}" data-f="hwtitle" value="${e(h.title)}" maxlength="120">`,'grow')}${fld('Задали',`<input type="date" id="hwd-${h.id}" data-f="hwdate" value="${e(h.date)}">`)}${fld('Сдать к уроку',`<input type="date" id="hwu-${h.id}" data-f="hwdue" value="${e(h.due||'')}">`)}</div>
+    ${fld('Что нужно сделать',`<textarea id="hwx-${h.id}" data-f="hwtext" rows="5">${e(h.text)}</textarea>`,'fld mt')}
+    <p class="sm mu mt">Ссылки вставляйте целиком, начиная с https:// — они станут нажимаемыми.</p>
+    <div class="files">${files}</div>
+    <div class="sacts mt"><button class="btn sec sm" data-a="pickFile">＋ Файл или фото</button><input type="file" id="fu" data-f="upload" data-h="${h.id}" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,.csv,.json,.mp4,.webm"><button class="btn sec sm" data-a="testFromHw" data-h="${h.id}">Сделать тест по этому ДЗ</button><button class="btn red sm" data-a="delHw">${armed('hw')?'Точно удалить?':'Удалить задание'}</button></div>
+    <p class="sm mu mt">Принимаются PDF, фото, текст и видео до 4 МБ. Word и Excel сохраните как PDF.</p></div>`;
+  }else{
+    card=`<div class="card"><h2>${e(h.title)}</h2><p class="sm mu">Задано ${dlong(h.date)}${h.due?` · сдать к ${dlong(h.due)}`:''}</p><div class="hwtext mt">${linkify(h.text||'')||'<span class="mu">Описание не добавлено.</span>'}</div>${files?`<div class="files">${files}</div>`:''}</div>`;
+  }
+  if(c.students.length){
+    const cnt={y:0,h:0,n:0};c.students.forEach(s=>{const d=h.done&&h.done[s.id];if(d)cnt[d]++});
+    card+=`<div class="card"><h2>Кто сделал</h2><p class="sm mu">Сделали: ${cnt.y} · частично: ${cnt.h} · не сделали: ${cnt.n}</p>`+c.students.map(s=>{
+      const d=h.done&&h.done[s.id],me=!ed()&&ui.who[c.id]===s.id;
+      const ctl=ed()?'<div class="sg">'+Object.keys(HWS).map(k=>`<button class="${HWS[k][1]}${d===k?' on':''}" data-a="hwmark" data-h="${h.id}" data-s="${s.id}" data-v="${k}">${HWS[k][0]}</button>`).join('')+'</div>'
+        :(d?`<span class="st ${HWS[d][1]}">${HWS[d][0]}</span>`:'<span class="mu sm">не отмечено</span>');
+      return `<div class="srow${me?' me':''}"><div class="nm">${e(s.name)}</div>${ctl}</div>`;
+    }).join('')+'</div>';
+  }
+  return o+card;
+}
+
+/* --- tests --- */
+const pn=v=>String(+(+v).toFixed(2)).replace('.',',');
+function pickTest(c){
+  const T=c.tests.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  let t=T.find(x=>x.id===ui.test);
+  if(!t){t=T[0]||null;ui.test=t?t.id:null}
+  return t;
+}
+function qHtml(t,q,i){
+  const n=t.qs.length;
+  let b=`<div class="qh"><b>Вопрос ${i+1}</b><span class="sacts"><button class="btn ghost sm" data-a="qmove" data-q="${q.id}" data-d="-1" ${i?'':'disabled'} aria-label="Выше">↑</button><button class="btn ghost sm" data-a="qmove" data-q="${q.id}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Ниже">↓</button><button class="btn red sm" data-a="qdel" data-q="${q.id}">Убрать</button></span></div>`;
+  b+=fld('Текст вопроса',`<textarea id="qt-${q.id}" data-f="qtext" data-q="${q.id}" rows="2">${e(q.text)}</textarea>`,'fld');
+  b+=`<div class="frow mt">${fld('Тип',`<select id="qy-${q.id}" data-f="qtype" data-q="${q.id}"><option value="c"${q.t==='c'?' selected':''}>Выбор ответа</option><option value="s"${q.t==='s'?' selected':''}>Короткий ответ</option><option value="o"${q.t==='o'?' selected':''}>Развёрнутый ответ</option></select>`,'grow')}${fld('Баллы',`<input type="number" min="0" step="0.5" id="qp-${q.id}" data-f="qpts" data-q="${q.id}" value="${q.pts}">`,'')}</div>`;
+  if(q.t==='c'){
+    b+='<div class="mt">'+(q.opts||[]).map((o,oi)=>`<div class="srow2"><input type="radio" name="qc-${q.id}" id="qr-${q.id}-${oi}" ${q.ans===oi?'checked':''} data-f="qcorrect" data-q="${q.id}" data-o="${oi}" aria-label="Правильный вариант ${oi+1}"><input id="qo-${q.id}-${oi}" data-f="qopt" data-q="${q.id}" data-o="${oi}" value="${e(o)}" placeholder="Вариант ${oi+1}"><button class="btn ghost sm" data-a="odel" data-q="${q.id}" data-o="${oi}" aria-label="Убрать вариант">×</button></div>`).join('')+`<p class="sm mu mt">Отметьте кружком правильный вариант. <button class="btn sec sm" data-a="oadd" data-q="${q.id}">＋ Вариант</button></p></div>`;
+  }else{
+    b+=fld(q.t==='s'?'Правильный ответ (для ключа)':'Что считать верным ответом (для ключа)',`<input id="qa-${q.id}" data-f="qans" data-q="${q.id}" value="${e(typeof q.ans==='string'?q.ans:'')}">`,'fld mt');
+  }
+  return `<div class="q">${b}</div>`;
+}
+function resSummary(c,t){
+  const done=c.students.map(s=>tres(c,t,s.id)).filter(r=>r&&!r.abs);
+  const avgPc=done.length?done.reduce((a,x)=>a+x.pc,0)/done.length:null;
+  const avg5=done.length?done.reduce((a,x)=>a+x.g5,0)/done.length:null;
+  const dist=[5,4,3,2,1].map(g=>`<span class="g${g}">${g}: ${done.filter(x=>x.g5===g).length}</span>`).join('');
+  return `<div class="sum3"><div class="kpi"><b>${done.length}/${c.students.length}</b><span>написали</span></div><div class="kpi"><b>${avgPc==null?'—':Math.round(avgPc)+'%'}</b><span>средний результат</span></div><div class="kpi"><b>${num(avg5,2)}</b><span>средняя оценка</span></div></div><div class="dist" aria-label="Распределение оценок">${dist}</div>`;
+}
+function vTests(c){
+  const T=c.tests.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const t=pickTest(c);
+  let o=T.map(x=>{
+    const w=c.students.filter(s=>{const r=tres(c,x,s.id);return r&&!r.abs}).length;
+    return `<button class="tcard${t&&x.id===t.id?' on':''}" data-a="test" data-id="${x.id}"><span><b>${e(x.title||'Без названия')}</b><br><span class="sm mu">${dshort(x.date)} · вопросов: ${x.qs.length}</span></span><span class="sm mu">написали: ${w}/${c.students.length}</span></button>`;
+  }).join('');
+  if(ed())o+='<button class="btn sec" data-a="newTest">＋ Новый тест</button>';
+  if(!t)return o+(ed()?'':`<div class="card empty"><h2>Тестов пока нет</h2><p>Здесь появятся результаты тестов.</p></div>`);
+  const m=tmax(t);let card='';
+  if(ed()){
+    const hw=c.hws.find(x=>x.id===t.hwId);
+    const lines=hw?(hw.text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean):[];
+    card+=`<div class="card"><div class="frow">${fld('Название теста',`<input id="tt-${t.id}" data-f="ttitle" value="${e(t.title)}" maxlength="120">`,'grow')}${fld('Дата',`<input type="date" id="td-${t.id}" data-f="tdate" value="${e(t.date)}">`)}</div>
+    <div class="frow mt">${fld('Составлен по домашнему заданию',`<select id="th-${t.id}" data-f="thw"><option value="">— не выбрано —</option>${[...c.hws].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>`<option value="${x.id}"${t.hwId===x.id?' selected':''}>${e(x.title)} (${dshort(x.date)})</option>`).join('')}</select>`,'grow')}</div>`;
+    if(hw)card+=`<div class="ref"><b class="sm">Из задания «${e(hw.title)}». Нажмите «＋», чтобы сделать вопрос из строки:</b>${lines.length?lines.map((ln,i)=>`<p><span>${linkify(ln)}</span><button class="btn sec sm" data-a="qline" data-i="${i}" aria-label="Сделать вопрос">＋</button></p>`).join(''):'<p class="mu sm">В задании нет текста.</p>'}</div>`;
+    card+='</div>';
+    card+=`<div class="card"><h2>Вопросы</h2>${t.qs.length?t.qs.map((q,i)=>qHtml(t,q,i)).join(''):'<p class="mu">Вопросов пока нет. Добавьте их ниже или возьмите из домашнего задания. Если тест на бумаге и вы просто ставите баллы, вопросы можно не вводить, укажите только максимум.</p>'}
+    <div class="sacts mt"><button class="btn sec sm" data-a="addQ" data-t="c">＋ Выбор ответа</button><button class="btn sec sm" data-a="addQ" data-t="s">＋ Короткий ответ</button><button class="btn sec sm" data-a="addQ" data-t="o">＋ Развёрнутый</button></div>
+    <div class="frow mt">${t.qs.length?`<p>Максимум: <b id="tmaxv">${pn(m)}</b> баллов</p>`:fld('Максимум баллов',`<input type="number" min="0" step="0.5" id="tm-${t.id}" data-f="tmax" value="${t.max||''}">`,'')}</div>
+    <div class="sacts mt"><button class="btn sec sm" data-a="print" data-k="paper">Печать: листы теста</button><button class="btn sec sm" data-a="print" data-k="key">Печать: ключ</button><button class="btn red sm" data-a="delTest">${armed('test')?'Точно удалить?':'Удалить тест'}</button></div></div>`;
+  }else{
+    card+=`<div class="card"><h2>${e(t.title)}</h2><p class="sm mu">${dlong(t.date)} · максимум ${m?pn(m)+' б.':'не указан'}</p></div>`;
+  }
+  /* results */
+  const res=c.students.map(s=>({s,r:tres(c,t,s.id)}));
+  const sd=setOf(c);
+  card+=`<div class="card"><h2>Результаты</h2>${m?'':'<p class="note">Укажите максимум баллов, иначе оценки не посчитаются.</p>'}
+  <div id="tsum">${resSummary(c,t)}</div>
+  <p class="sm mu mt">Оценка «5» — от ${sd.t5}%, «4» — от ${sd.t4}%, «3» — от ${sd.t3}%, «2» — от ${sd.t2}%, ниже — «1». ${ed()?'Границы меняются во вкладке «Класс».':''}</p>
+  <div class="thead mt"><span>Ученик</span><span>Баллы</span><span>1–5</span><span>0–100</span></div>`;
+  card+=res.map(({s,r})=>{
+    const a=t.abs&&t.abs[s.id],me=!ed()&&ui.who[c.id]===s.id;
+    const pv=t.pts&&t.pts[s.id];
+    return `<div class="trow${me?' me':''}" data-sid="${s.id}"><div class="nm">${e(s.name)}${ed()?`<label class="cb"><input type="checkbox" tabindex="-1" id="ta-${t.id}-${s.id}" data-f="tabs" data-s="${s.id}" ${a?'checked':''}> не писал(а)</label>`:''}</div>
+    <div>${ed()?`<input type="number" step="0.5" min="0" ${m?`max="${m}"`:''} id="tp-${t.id}-${s.id}" data-f="tpts" data-s="${s.id}" value="${pv!=null?pv:''}" ${a?'disabled':''} aria-label="Баллы: ${e(s.name)}">`:`<span class="c">${a?'н/п':r?pn(r.pts):'—'}</span>`}</div>
+    <div class="c ${r&&!r.abs?'g'+r.g5:'mu'}">${r&&!r.abs?r.g5:a?'н/п':'—'}</div><div class="c">${r&&!r.abs?r.g100:'—'}</div></div>`;
+  }).join('');
+  card+=`<div class="sacts mt"><button class="btn sec sm" data-a="print" data-k="tres">Печать итогов</button><button class="btn sec sm" data-a="csv" data-k="tres">Скачать .csv</button></div></div>`;
+  return o+card;
+}
+
+/* --- rating --- */
+function vRate(c){
+  if(!c.students.length)return noStudents();
+  const rows=ranking(c);
+  const first=rows.find(r=>r.place===1);
+  let h=`<div class="tools2">${scaleSeg()}<button class="btn sec sm" data-a="print" data-k="rate">Печать</button><button class="btn sec sm" data-a="csv" data-k="rate">Скачать .csv</button></div>`;
+  const wid=ui.who[c.id],mine=!ed()&&wid?rows.find(r=>r.s.id===wid):null;
+  if(mine){
+    const st=mine.st;
+    h+=`<div class="me-card"><b>${e(mine.s.name)}</b><p>${mine.place?`Место в классе: <b>${mine.place}</b> из ${c.students.length}`:'Пока нет оценок'}${st.a5!=null?` · средняя ${avgTxt(st)} (${avgTxtOther(st)})`:''}</p><p class="sm mu">Пропусков без причины: ${st.ab} · ДЗ не сделано: ${st.hn}</p></div>`;
+  }
+  if(first&&rows.filter(r=>r.place===1).length)h+=`<p class="mt">На первом месте: <b>${rows.filter(r=>r.place===1).map(r=>e(r.s.name)).join(', ')}</b> — ${avgTxt(first.st)}</p>`;
+  h+=`<div class="scroll mt"><table class="grid"><thead><tr><th>Ученик</th><th>Место</th><th>Средняя ${ui.scale==='5'?'(1–5)':'(0–100)'}</th><th>${ui.scale==='5'?'0–100':'1–5'}</th><th>Тестов</th><th>Пр.</th><th>ДЗ−</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const st=r.st,me=!ed()&&wid===r.s.id,v=ui.scale==='5'?st.a5:st.a100;
+    h+=`<tr${me?' class="me"':''}><td>${e(r.s.name)}</td><td>${r.place?`<span class="place${r.place<=3?' t'+r.place:''}">${r.place}</span>`:'<span class="mu">—</span>'}</td><td class="sum ${gcls(c,v)}">${avgTxt(st)}</td><td class="mu">${avgTxtOther(st)}</td><td>${st.nt}</td><td class="${st.ab?'abs':'mu'}">${st.ab}</td><td class="${st.hn?'abs':'mu'}">${st.hn}</td></tr>`;
+  });
+  h+=`</tbody></table></div><p class="sm mu mt">Средняя считается по оценкам за уроки и за тесты. Тест весит ×${setOf(c).tw}, оценка за урок в шкале 0–100 равна оценке × 20. Места при равных значениях общие.</p>`;
+  const bad=rows.filter(r=>r.st.hn>0).sort((a,b)=>b.st.hn-a.st.hn);
+  const H=c.hws.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const last=H.find(x=>x.done&&Object.keys(x.done).length);
+  h+=`<div class="card"><h2>Не сделали домашние задания</h2>`+(bad.length?`<div class="nohw">${bad.map(r=>`<span>${e(r.s.name)} ×${r.st.hn}</span>`).join('')}</div>`:'<p class="mu">Пока никто не пропустил домашнее задание.</p>');
+  if(last){
+    const miss=c.students.filter(s=>last.done[s.id]==='n').map(s=>e(s.name));
+    h+=`<p class="sm mu mt">Последнее задание «${e(last.title)}»: ${miss.length?'не сделали — '+miss.join(', '):'сделали все, кого отметили'}.</p>`;
+  }
+  return h+'</div>';
+}
+
+/* --- class settings --- */
+function vAccess(c){
+  const U=ui.users,noAcc=c.students.filter(s=>!U[s.id]).length;
+  let h=`<div class="card"><h2>Доступ учеников</h2><p class="sm mu">У каждого ученика свой логин и пароль. Пароль виден только в момент создания, потом его можно лишь заменить. Ученик видит свой класс и ничего не может менять.</p>
+  <div class="sacts mt"><button class="btn sm" data-a="bulkAcc"${noAcc?'':' disabled'}>Создать доступ тем, у кого его нет (${noAcc})</button>${ui.fresh.length?`<button class="btn sec sm" data-a="print" data-k="access">Листок с паролями (${ui.fresh.length})</button>`:''}</div><div class="mt">`;
+  h+=c.students.map(s=>{
+    const lg=U[s.id];
+    if(ui.accEdit===s.id){
+      return `<div class="accform"><b>${e(s.name)}</b><div class="frow mt">${fld('Логин',`<input id="ac-login" value="${e(lg||suggestLogin(s.name))}" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="32">`,'grow')}${fld('Пароль'+(lg?' (пусто: не менять)':''),`<input id="ac-pass" value="" autocomplete="off" spellcheck="false" maxlength="72">`,'grow')}<button class="btn sec sm" data-a="accGen">Придумать пароль</button></div><div class="sacts mt"><button class="btn sm" data-a="accSave" data-id="${s.id}">Сохранить</button><button class="btn ghost sm" data-a="accCancel">Отмена</button>${lg?`<button class="btn red sm" data-a="accDel" data-id="${s.id}">${armed('acc'+s.id)?'Точно убрать доступ?':'Убрать доступ'}</button>`:''}</div></div>`;
+    }
+    return `<div class="srow2"><span class="nm grow">${e(s.name)}</span><span class="sm ${lg?'':'mu'}">${lg?e(lg):'нет доступа'}</span><button class="btn ghost sm" data-a="accEdit" data-id="${s.id}">${lg?'Изменить':'Создать'}</button></div>`;
+  }).join('');
+  return h+'</div></div>';
+}
+function vCls(c){
+  const sd=setOf(c);
+  let h=`<div class="card"><h2>Класс</h2><div class="frow">${fld('Название класса',`<input id="cn-${c.id}" data-f="cname" value="${e(c.name)}" maxlength="40">`,'grow')}${fld('Название журнала',`<input id="st-title" data-f="stitle" value="${e(S.title)}" maxlength="60">`,'grow')}</div></div>`;
+  h+=`<div class="card"><h2>Ученики (${c.students.length})</h2>
+  <label class="fld">Добавить (по одному в строке)<textarea id="add-list" rows="4" placeholder="Сидоров Иван"></textarea></label>
+  <div class="sacts mt"><button class="btn sec sm" data-a="addStudents">Добавить в список</button><button class="btn ghost sm" data-a="sortStudents">По алфавиту</button></div>
+  <div class="mt">${c.students.map(s=>`<div class="srow2"><input id="sn-${s.id}" data-f="sname" data-id="${s.id}" value="${e(s.name)}" aria-label="Имя ученика"><button class="btn ghost sm" data-a="delStudent" data-id="${s.id}">${armed('st'+s.id)?'Точно?':'Убрать'}</button></div>`).join('')}</div>
+  <p class="sm mu mt">При удалении ученика пропадают и его оценки, посещаемость и отметки по ДЗ.</p></div>`;
+  h+=vAccess(c);
+  h+=`<div class="card"><h2>Оценки за тесты</h2><p class="sm mu">Процент правильных ответов переводится в оценку 1–5 по этим границам.</p><div class="cols mt">
+  ${fld('«5» от, %',`<input type="number" min="0" max="100" id="s5" data-f="set" data-k="t5" value="${sd.t5}">`)}
+  ${fld('«4» от, %',`<input type="number" min="0" max="100" id="s4" data-f="set" data-k="t4" value="${sd.t4}">`)}
+  ${fld('«3» от, %',`<input type="number" min="0" max="100" id="s3" data-f="set" data-k="t3" value="${sd.t3}">`)}
+  ${fld('«2» от, %',`<input type="number" min="0" max="100" id="s2" data-f="set" data-k="t2" value="${sd.t2}">`)}
+  ${fld('Вес теста в рейтинге',`<input type="number" min="1" max="5" step="1" id="stw" data-f="set" data-k="tw" value="${sd.tw}">`)}</div></div>`;
+  h+=`<div class="card"><h2>Удалить класс</h2><p class="sm mu">Удалится всё: уроки, задания, тесты и оценки этого класса.</p><p class="mt"><button class="btn red sm" data-a="delClass">${armed('class')?'Точно удалить класс?':'Удалить класс «'+e(c.name)+'»'}</button></p></div>`;
+  return h;
+}
+
+function body(c){
+  if(ui.newcls)return newClassForm(false);
+  switch(ui.tab){
+    case 'grid':return vGrid(c);
+    case 'hw':return vHw(c);
+    case 'tests':return vTests(c);
+    case 'rate':return vRate(c);
+    case 'cls':return ed()?vCls(c):vDay(c);
+    default:return vDay(c);
+  }
+}
+/* ---------- printable sheets, csv ---------- */
+const nowTxt=()=>{const d=new Date();return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()};
+const sheetHead=(t,m)=>`<h1>${e(t)}</h1><p class="meta">${e(m)}</p>`;
+const scaleTxt=()=>ui.scale==='5'?'шкала 1–5':'шкала 0–100';
+const cellL=(l,sid)=>{const a=l.att&&l.att[sid],g=l.g&&l.g[sid];if(a==='a')return 'н';if(a==='e')return 'у';if(a==='l')return 'оп'+(g||'');return g?String(g):''};
+const cellT=(c,t,sid)=>{const r=tres(c,t,sid);if(!r)return '';if(r.abs)return 'н/п';return String(ui.scale==='5'?r.g5:r.g100)};
+const redIf=v=>v==='н'||v==='н/п'?' class="red"':'';
+function sheetJournal(c){
+  const {L,T}=gridData(c);
+  let h=sheetHead('Журнал: '+c.name,'Напечатано '+nowTxt()+' · '+scaleTxt());
+  h+=`<table><thead><tr><th>№</th><th class="nm">Ученик</th>${L.map(l=>`<th>${dshort(l.date)}</th>`).join('')}${T.map(t=>`<th>Тест ${dshort(t.date)}</th>`).join('')}<th>Ср.</th><th>Пр.</th><th>ДЗ−</th></tr></thead><tbody>`;
+  c.students.forEach((s,i)=>{
+    const st=stats(c,s.id);
+    h+=`<tr><td>${i+1}</td><td class="nm">${e(s.name)}</td>`+L.map(l=>{const v=cellL(l,s.id);return `<td${redIf(v)}>${e(v)}</td>`}).join('')+T.map(t=>{const v=cellT(c,t,s.id);return `<td${redIf(v)}>${e(v)}</td>`}).join('')+`<td><b>${avgTxt(st)}</b></td><td>${st.ab||''}</td><td>${st.hn||''}</td></tr>`;
+  });
+  return h+'</tbody></table><p class="meta">н — не был, у — уважительная причина, оп — опоздал, н/п — не писал тест. Пр. — пропуски без причины, ДЗ− — не сделано домашних заданий.</p>';
+}
+function sheetRate(c){
+  const rows=ranking(c);
+  let h=sheetHead('Рейтинг: '+c.name,'Напечатано '+nowTxt()+' · '+scaleTxt());
+  h+=`<table><thead><tr><th>Место</th><th class="nm">Ученик</th><th>Средняя ${ui.scale==='5'?'1–5':'0–100'}</th><th>${ui.scale==='5'?'0–100':'1–5'}</th><th>Пр.</th><th>ДЗ−</th></tr></thead><tbody>`;
+  rows.forEach(r=>{h+=`<tr><td>${r.place||'—'}</td><td class="nm">${e(r.s.name)}</td><td><b>${avgTxt(r.st)}</b></td><td>${avgTxtOther(r.st)}</td><td>${r.st.ab||''}</td><td>${r.st.hn||''}</td></tr>`});
+  h+='</tbody></table>';
+  const bad=rows.filter(r=>r.st.hn>0).sort((a,b)=>b.st.hn-a.st.hn);
+  h+=`<h3 style="margin:16px 0 6px">Не сделали домашние задания</h3><p>${bad.length?bad.map(r=>e(r.s.name)+' ×'+r.st.hn).join(', '):'Таких нет.'}</p>`;
+  return h;
+}
+function sheetTres(c,t){
+  let h=sheetHead(t.title,c.name+' · '+dlong(t.date)+' · максимум '+pn(tmax(t))+' б.');
+  h+='<table><thead><tr><th>№</th><th class="nm">Ученик</th><th>Баллы</th><th>Оценка 1–5</th><th>Оценка 0–100</th></tr></thead><tbody>';
+  c.students.forEach((s,i)=>{
+    const r=tres(c,t,s.id);
+    h+=`<tr><td>${i+1}</td><td class="nm">${e(s.name)}</td><td>${r?(r.abs?'н/п':pn(r.pts)):''}</td><td>${r&&!r.abs?r.g5:''}</td><td>${r&&!r.abs?r.g100:''}</td></tr>`;
+  });
+  const sd=setOf(c);
+  return h+`</tbody></table><p class="meta">Границы: «5» от ${sd.t5}%, «4» от ${sd.t4}%, «3» от ${sd.t3}%, «2» от ${sd.t2}%, ниже — «1».</p>`;
+}
+function sheetPaper(c,t,key){
+  let h=sheetHead((key?'Ключ: ':'')+t.title,c.name+' · '+dlong(t.date));
+  if(!key)h+='<p class="fill">Фамилия, имя: ________________________________ &nbsp; Дата: ____________</p>';
+  if(!t.qs.length)return h+'<p>В тесте нет вопросов.</p>';
+  h+='<ol>'+t.qs.map(q=>{
+    let x=`<li><b>${e(q.text)}</b> <span class="mu">(${pn(q.pts)} б.)</span>`;
+    if(q.t==='c')x+='<div>'+(q.opts||[]).map((o,i)=>{const ok=key&&q.ans===i;return `<div class="${ok?'key':''}">${'АБВГДЕЖЗ'[i]||(i+1)}) ${e(o)}${ok?' ✓':''}</div>`}).join('')+'</div>';
+    else if(key)x+=`<div class="key">${e(typeof q.ans==='string'&&q.ans?q.ans:'—')}</div>`;
+    else x+=q.t==='s'?'<div class="ln"></div>':'<div class="ln"></div><div class="ln"></div><div class="ln"></div>';
+    return x+'</li>';
+  }).join('')+'</ol>';
+  const m=tmax(t),sd=setOf(c),up=v=>pn(Math.ceil(m*v/100*2)/2);
+  h+=`<p class="meta">Максимум: ${pn(m)} б.`+(key?` · «5» от ${up(sd.t5)} б., «4» от ${up(sd.t4)} б., «3» от ${up(sd.t3)} б., «2» от ${up(sd.t2)} б.`:'')+'</p>';
+  return h;
+}
+function sheetAccess(c){
+  const url=location.origin+location.pathname;
+  let h=sheetHead('Доступ к журналу',c.name+' · '+nowTxt());
+  h+=`<p class="meta">Адрес сайта: <b>${e(url)}</b><br>Логин и пароль вводятся на странице входа. Пароль можно сменить кнопкой «Мой доступ».</p><div class="slips">`+ui.fresh.map(f=>`<div class="slip"><b>${e(f.name)}</b><span class="mu">${e(f.cls)}</span><br>Логин: <span class="cr">${e(f.login)}</span><br>Пароль: <span class="cr">${e(f.password)}</span></div>`).join('')+'</div>';
+  return h;
+}
+function openPrint(k){
+  const c=cls(),t=c.tests.find(x=>x.id===ui.test);
+  let title,html;
+  if(k==='journal'){title='Журнал '+c.name;html=sheetJournal(c)}
+  else if(k==='rate'){title='Рейтинг '+c.name;html=sheetRate(c)}
+  else if(k==='tres'&&t){title='Итоги '+t.title;html=sheetTres(c,t)}
+  else if(k==='paper'&&t){title='Тест '+t.title;html=sheetPaper(c,t,false)}
+  else if(k==='key'&&t){title='Ключ '+t.title;html=sheetPaper(c,t,true)}
+  else if(k==='access'){title='Доступы '+c.name;html=sheetAccess(c)}
+  else return;
+  ui.print={title,html};render();
+}
+function showPrint(){
+  const ov=$('#printov'),app=$('#app');
+  if(!ui.print){ov.hidden=true;app.hidden=false;return}
+  app.hidden=true;ov.hidden=false;
+  ov.innerHTML=`<div class="ptool"><button class="btn ghost" data-a="pclose">← Назад</button><button class="btn" data-a="doPrint">Печать</button><p class="hint">Если окно печати не открылось, нажмите Ctrl+P (на Mac ⌘P).</p></div><div class="sheet">${ui.print.html}</div>`;
+  window.scrollTo(0,0);
+}
+function csvRows(c,k){
+  const t=c.tests.find(x=>x.id===ui.test);
+  if(k==='journal'){
+    const {L,T}=gridData(c);
+    return [['Ученик'].concat(L.map(l=>dshort(l.date)),T.map(x=>'Тест '+dshort(x.date)),['Среднее','Пропуски','ДЗ не сделано'])].concat(c.students.map(s=>{const st=stats(c,s.id);return [s.name].concat(L.map(l=>cellL(l,s.id)),T.map(x=>cellT(c,x,s.id)),[avgTxt(st),st.ab,st.hn])}));
+  }
+  if(k==='rate')return [['Место','Ученик','Среднее 1–5','Среднее 0–100','Пропуски','ДЗ не сделано']].concat(ranking(c).map(r=>[r.place||'',r.s.name,num(r.st.a5,2),num(r.st.a100,0),r.st.ab,r.st.hn]));
+  if(k==='tres'&&t)return [['Ученик','Баллы','Оценка 1–5','Оценка 0–100']].concat(c.students.map(s=>{const r=tres(c,t,s.id);return [s.name,r?(r.abs?'н/п':pn(r.pts)):'',r&&!r.abs?r.g5:'',r&&!r.abs?r.g100:'']}));
+  if(k==='access')return [['Класс','Ученик','Логин','Пароль']].concat(ui.fresh.map(f=>[f.cls,f.name,f.login,f.password]));
+  return null;
+}
+function saveFile(name,data){
+  const blob=new Blob([data],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(blob),a=D.createElement('a');
+  a.href=u;a.download=name;D.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast('Файл сохранён в загрузки');
+}
+/* ---------- demo ---------- */
+function newClass(name,names){
+  return {id:uid(),name,students:names.map(n=>({id:uid(),name:n})),lessons:[],hws:[],tests:[],set:Object.assign({},DEF_SET)};
+}
+function demoClass(){
+  const names=['Анна Белова','Борис Громов','Вера Дьякова','Глеб Ершов','Дарья Жукова','Егор Зайцев','Ирина Козлова','Лев Миронов'];
+  const c=newClass('5 «А» (пример)',names);
+  let r=11;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  const ds=[-21,-14,-7,0].map(o=>{const d=new Date();d.setDate(d.getDate()+o);return iso(d)});
+  const tp=['Имя существительное: падежи','Безударные гласные в корне','Имя прилагательное','Повторение перед тестом'];
+  ds.forEach((d,i)=>{
+    const l={id:uid(),date:d,topic:tp[i],att:{},g:{}};
+    c.students.forEach(s=>{const x=rnd();l.att[s.id]=x<.1?'a':x<.18?'l':'p';if(l.att[s.id]!=='a'&&rnd()<.7)l.g[s.id]=3+Math.floor(rnd()*3)});
+    c.lessons.push(l);
+  });
+  const h1={id:uid(),date:ds[0],due:ds[1],title:'§12, упр. 45–46',text:'Выучить правило §12 «Падежи имён существительных».\nУпр. 45: списать, выделить окончания.\nУпр. 46: просклонять слова из списка.',files:[],done:{}};
+  const h2={id:uid(),date:ds[1],due:ds[2],title:'§14, упр. 58',text:'Прочитать §14.\nУпр. 58: вставить пропущенные буквы, подобрать проверочные слова.',files:[],done:{}};
+  c.students.forEach(s=>{[h1,h2].forEach(h=>{const x=rnd();h.done[s.id]=x<.15?'n':x<.3?'h':'y'})});
+  c.hws.push(h1,h2);
+  const q=(t,text,pts,opts,ans)=>({id:uid(),t,text,pts,opts:opts||[],ans:ans==null?'':ans});
+  const T={id:uid(),date:ds[2],title:'Тест: падежи существительных',hwId:h1.id,max:0,pts:{},abs:{},qs:[
+    q('c','В каком падеже слово «у реки»?',1,['родительный','дательный','творительный'],0),
+    q('c','Вопрос творительного падежа:',1,['кем? чем?','кому? чему?','о ком? о чём?'],0),
+    q('c','Выберите слово 2-го склонения:',1,['книга','стол','дверь'],1),
+    q('s','Просклоните слово «мама» в родительном падеже.',2,[],'мамы')]};
+  c.students.forEach(s=>{if(rnd()<.1)T.abs[s.id]=1;else T.pts[s.id]=Math.round((1.5+rnd()*3.5)*2)/2});
+  c.tests.push(T);
+  return c;
+}
+
+/* ---------- actions ---------- */
+const curLesson=c=>c.lessons.find(x=>x.id===ui.lesson);
+const curHw=c=>c.hws.find(x=>x.id===ui.hw);
+const curTest=c=>c.tests.find(x=>x.id===ui.test);
+const MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',txt:'text/plain',md:'text/markdown',csv:'text/csv',json:'application/json',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+function parseNames(t){return String(t||'').split(/\r?\n/).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean)}
+function dropStudent(c,id){
+  c.students=c.students.filter(s=>s.id!==id);
+  c.lessons.forEach(l=>{if(l.att)delete l.att[id];if(l.g)delete l.g[id]});
+  c.hws.forEach(h=>{if(h.done)delete h.done[id]});
+  c.tests.forEach(t=>{if(t.pts)delete t.pts[id];if(t.abs)delete t.abs[id]});
+}
+function act(a,d){
+  const c=cls();
+  switch(a){
+    case 'cls':ui.cls=d.id;ui.newcls=false;ui.lesson=ui.hw=ui.test=null;break;
+    case 'newcls':ui.newcls=true;break;
+    case 'cancelNew':ui.newcls=false;break;
+    case 'createClass':{
+      const name=($('#nc-name').value||'').trim()||'Класс',names=parseNames($('#nc-list').value);
+      const k=newClass(name,names);S.classes.push(k);ui.cls=k.id;ui.newcls=false;ui.tab=names.length?'day':'cls';ui.lesson=ui.hw=ui.test=null;touch();break;
+    }
+    case 'demo':{const k=demoClass();S.classes.push(k);ui.cls=k.id;ui.tab='day';ui.lesson=null;touch();break}
+    case 'tab':ui.tab=d.v;ui.newcls=false;if(d.v==='cls')loadUsers();break;
+    case 'pv':ui.pv=d.v==='1';break;
+    case 'scale':ui.scale=d.v;break;
+    case 'lesson':ui.lesson=d.id;break;
+    case 'goLesson':ui.lesson=d.id;ui.tab='day';window.scrollTo(0,0);break;
+    case 'goTest':ui.test=d.id;ui.tab='tests';window.scrollTo(0,0);break;
+    case 'newLesson':{const l={id:uid(),date:today(),topic:'',att:{},g:{}};c.lessons.push(l);ui.lesson=l.id;touch();break}
+    case 'allHere':{const l=curLesson(c);if(!l)return;l.att=l.att||{};c.students.forEach(s=>{if(!l.att[s.id])l.att[s.id]='p'});touch();break}
+    case 'delLesson':if(!ask('lesson'))return;c.lessons=c.lessons.filter(x=>x.id!==ui.lesson);ui.lesson=null;touch();break;
+    case 'att':{const l=curLesson(c);if(!l)return;l.att=l.att||{};if(l.att[d.s]===d.v)delete l.att[d.s];else l.att[d.s]=d.v;touch();break}
+    case 'hwmark':{const h=c.hws.find(x=>x.id===d.h);if(!h)return;h.done=h.done||{};if(h.done[d.s]===d.v)delete h.done[d.s];else h.done[d.s]=d.v;touch();break}
+    case 'hw':ui.hw=d.id;break;
+    case 'newHw':{const h={id:uid(),date:today(),due:'',title:'Новое задание',text:'',files:[],done:{}};c.hws.push(h);ui.hw=h.id;touch();break}
+    case 'delHw':if(!ask('hw'))return;c.tests.forEach(t=>{if(t.hwId===ui.hw)t.hwId=''});c.hws=c.hws.filter(x=>x.id!==ui.hw);ui.hw=null;touch();break;
+    case 'pickFile':{const f=$('#fu');if(f)f.click();return}
+    case 'delFile':{const h=c.hws.find(x=>x.id===d.h);if(!h)return;h.files=(h.files||[]).filter(f=>f.id!==d.id);touch();break}
+    case 'testFromHw':{
+      const h=c.hws.find(x=>x.id===d.h);if(!h)return;
+      const t={id:uid(),date:today(),title:'Тест: '+h.title,hwId:h.id,max:0,qs:[],pts:{},abs:{}};
+      c.tests.push(t);ui.test=t.id;ui.tab='tests';touch();window.scrollTo(0,0);break;
+    }
+    case 'test':ui.test=d.id;break;
+    case 'newTest':{const t={id:uid(),date:today(),title:'Новый тест',hwId:'',max:0,qs:[],pts:{},abs:{}};c.tests.push(t);ui.test=t.id;touch();break}
+    case 'delTest':if(!ask('test'))return;c.tests=c.tests.filter(x=>x.id!==ui.test);ui.test=null;touch();break;
+    case 'addQ':{const t=curTest(c);if(!t)return;t.qs.push({id:uid(),t:d.t,text:'',pts:1,opts:d.t==='c'?['','','']:[],ans:d.t==='c'?0:''});touch();break}
+    case 'qline':{
+      const t=curTest(c),hw=t&&c.hws.find(x=>x.id===t.hwId);if(!hw)return;
+      const ln=(hw.text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean)[+d.i];if(!ln)return;
+      t.qs.push({id:uid(),t:'s',text:ln,pts:1,opts:[],ans:''});touch();toast('Вопрос добавлен внизу списка');break;
+    }
+    case 'qdel':{const t=curTest(c);t.qs=t.qs.filter(q=>q.id!==d.q);touch();break}
+    case 'qmove':{const t=curTest(c),i=t.qs.findIndex(q=>q.id===d.q),j=i+(+d.d);if(i<0||j<0||j>=t.qs.length)return;const x=t.qs[i];t.qs[i]=t.qs[j];t.qs[j]=x;touch();break}
+    case 'oadd':{const q=curTest(c).qs.find(x=>x.id===d.q);q.opts.push('');touch();break}
+    case 'odel':{const q=curTest(c).qs.find(x=>x.id===d.q),o=+d.o;if(q.opts.length<=2){toast('Нужно хотя бы два варианта');return}q.opts.splice(o,1);if(q.ans===o)q.ans=0;else if(q.ans>o)q.ans--;touch();break}
+    case 'print':openPrint(d.k);return;
+    case 'pclose':ui.print=null;break;
+    case 'doPrint':try{window.print()}catch(_){toast('Нажмите Ctrl+P')}return;
+    case 'csv':{const rows=csvRows(c,d.k);if(!rows)return;const t=c.tests.find(x=>x.id===ui.test);saveFile((d.k==='journal'?'Журнал ':d.k==='rate'?'Рейтинг ':'Итоги ')+(d.k==='tres'&&t?t.title:c.name)+'.csv','﻿'+rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n'));return}
+    case 'addStudents':{const n=parseNames($('#add-list').value);if(!n.length){toast('Впишите хотя бы одну фамилию');return}n.forEach(x=>c.students.push({id:uid(),name:x}));touch();break}
+    case 'sortStudents':c.students.sort((a,b)=>a.name.localeCompare(b.name,'ru'));touch();break;
+    case 'delStudent':if(!ask('st'+d.id))return;dropStudent(c,d.id);touch();break;
+    case 'delClass':if(!ask('class'))return;S.classes=S.classes.filter(x=>x.id!==c.id);ui.cls=null;ui.tab='day';touch();break;
+    case 'saveNow':saveNow();return;
+    case 'reload':lsDel('sch-draft');ui.dirty=false;ui.conflict=false;ui.saveErr='';refresh(true);return;
+    case 'logout':doLogout();return;
+    case 'refresh':refresh(true);return;
+    case 'acct':ui.acct=true;break;
+    case 'acctClose':ui.acct=false;ui.recovery=null;break;
+    case 'toRecover':ui.screen='recover';break;
+    case 'toLogin':ui.screen='login';break;
+    case 'openFile':openFile(d.id);return;
+    case 'accEdit':ui.accEdit=d.id||null;break;
+    case 'accCancel':ui.accEdit=null;break;
+    case 'accGen':{const f=$('#ac-pass');if(f)f.value=genPass();return}
+    case 'accSave':accSave(d.id);return;
+    case 'accDel':if(!ask('acc'+d.id))return;accDel(d.id);return;
+    case 'bulkAcc':bulkAcc();return;
+    case 'recoDone':recoDone();return;
+    case 'copyRec':copyText(ui.recovery||'');return;
+    default:return;
+  }
+  savePref();render();
+}
+
+/* patch derived result cells in place, so a focused input is never replaced */
+function patchResults(){
+  const c=cls(),t=c&&curTest(c);if(!t)return;
+  const m=tmax(t);
+  D.querySelectorAll('.trow[data-sid]').forEach(row=>{
+    const r=tres(c,t,row.dataset.sid),k=row.children;
+    const ok=r&&!r.abs,a=t.abs&&t.abs[row.dataset.sid];
+    k[2].textContent=ok?r.g5:a?'н/п':'—';k[2].className='c '+(ok?'g'+r.g5:'mu');
+    k[3].textContent=ok?r.g100:'—';
+  });
+  const s=$('#tsum');if(s)s.innerHTML=resSummary(c,t);
+  const mv=$('#tmaxv');if(mv)mv.textContent=pn(m);
+}
+function field(el){
+  const f=el.dataset.f,c=cls();
+  if(f==='who'){ui.who[c.id]=el.value;savePref();render();return}
+  if(!ed()||!c)return;
+  const l=curLesson(c),h=curHw(c),t=curTest(c),v=el.value;
+  const q=t&&el.dataset.q?t.qs.find(x=>x.id===el.dataset.q):null;
+  switch(f){
+    case 'upload':upload(el);return;
+    case 'topic':if(l){l.topic=v;const em=D.querySelector('.lc.on em');if(em)em.textContent=v||'без темы'}break;
+    case 'ldate':if(l&&v){l.date=v;ui.lesson=l.id;touch();render();return}break;
+    case 'lg':if(l){l.g=l.g||{};if(v)l.g[el.dataset.s]=+v;else delete l.g[el.dataset.s]}break;
+    case 'hwtitle':if(h)h.title=v;break;
+    case 'hwdate':if(h&&v){h.date=v;touch();render();return}break;
+    case 'hwdue':if(h){h.due=v;touch();render();return}break;
+    case 'hwtext':if(h)h.text=v;break;
+    case 'ttitle':if(t)t.title=v;break;
+    case 'tdate':if(t&&v){t.date=v;touch();render();return}break;
+    case 'thw':if(t){t.hwId=v;touch();render();return}break;
+    case 'tmax':if(t){t.max=Math.max(0,+String(v).replace(',','.')||0);touch();patchResults();return}break;
+    case 'qtext':if(q)q.text=v;break;
+    case 'qtype':if(q){q.t=v;if(v==='c'){if(!q.opts||q.opts.length<2)q.opts=['','',''];q.ans=typeof q.ans==='number'?q.ans:0}else{if(typeof q.ans!=='string')q.ans=''}touch();render();return}break;
+    case 'qpts':if(q){q.pts=Math.max(0,+String(v).replace(',','.')||0);touch();patchResults();return}break;
+    case 'qopt':if(q)q.opts[+el.dataset.o]=v;break;
+    case 'qcorrect':if(q)q.ans=+el.dataset.o;break;
+    case 'qans':if(q)q.ans=v;break;
+    case 'tpts':if(t){const s=el.dataset.s,x=String(v).trim().replace(',','.');t.pts=t.pts||{};if(x===''||isNaN(+x))delete t.pts[s];else t.pts[s]=Math.max(0,+x);touch();patchResults();return}break;
+    case 'tabs':if(t){t.abs=t.abs||{};if(el.checked)t.abs[el.dataset.s]=1;else delete t.abs[el.dataset.s];touch();render();return}break;
+    case 'cname':c.name=v.trim()||c.name;break;
+    case 'stitle':S.title=v.trim()||S.title;break;
+    case 'sname':{const s=c.students.find(x=>x.id===el.dataset.id);if(s&&v.trim())s.name=v.trim();break}
+    case 'set':{
+      const k=el.dataset.k,n=Math.round(+String(v).replace(',','.'));
+      if(isNaN(n))break;
+      const nv=k==='tw'?Math.min(5,Math.max(1,n)):Math.min(100,Math.max(0,n));
+      c.set=Object.assign(setOf(c),{[k]:nv});
+      el.value=nv;
+      const s=c.set;if(k!=='tw'&&!(s.t5>=s.t4&&s.t4>=s.t3&&s.t3>=s.t2))toast('Границы должны идти по убыванию: «5» не ниже «4» и так далее');
+      break;
+    }
+    default:return;
+  }
+  touch();
+}
+async function upload(inp){
+  const c=cls(),h=c&&c.hws.find(x=>x.id===inp.dataset.h),files=Array.from(inp.files||[]);
+  inp.value='';
+  if(!h||!files.length)return;
+  let ok=0;
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(FILE_OK.indexOf(ext)<0){toast('Файл «'+f.name+'» не подходит. Сохраните его как PDF или сфотографируйте.');continue}
+    if(f.size>4*1024*1024){toast('Файл «'+f.name+'» больше 4 МБ.');continue}
+    toast('Загружаю «'+f.name+'»…');
+    try{
+      const r=await api('fput',{name:f.name,data:await fileB64(f)});
+      (h.files=h.files||[]).push({id:r.id,name:r.name,type:r.type});ok++;touch();render();
+    }catch(er){if(fail(er))return;toast(er.message||'Не удалось загрузить файл')}
+  }
+  if(ok)toast('Файлов загружено: '+ok);
+}
+/* ---------- server calls ---------- */
+const API='https://laxuiqilnaenulvpssuj.supabase.co/functions/v1/school';
+async function api(a,body){
+  let r;
+  try{
+    r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(Object.assign({a,t:TOKEN},body||{}))});
+  }catch(_){const er=new Error('Нет связи с сервером. Проверьте интернет и повторите.');er.code='net';throw er}
+  let j={};
+  try{j=await r.json()}catch(_){}
+  if(!r.ok){const er=new Error(j.error||('Ошибка сервера ('+r.status+')'));er.status=r.status;er.code=j.code||'';throw er}
+  return j;
+}
+/* returns true when the error ended the session */
+function fail(er){
+  if(er&&er.code==='auth'){toLogin('Сессия закончилась. Войдите снова.');return true}
+  return false;
+}
+function fileB64(f){
+  return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('Не удалось прочитать файл'));r.readAsDataURL(f)});
+}
+function copyText(t){
+  const done=()=>toast('Скопировано');
+  try{navigator.clipboard.writeText(t).then(done,()=>toast('Не удалось скопировать: выделите и скопируйте вручную'))}catch(_){toast('Не удалось скопировать: выделите и скопируйте вручную')}
+}
+
+/* ---------- logins and passwords ---------- */
+const TR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+function translit(s){
+  return String(s).toLowerCase().split('').map(ch=>TR[ch]!==undefined?TR[ch]:(/[a-z0-9]/.test(ch)?ch:' ')).join('').trim().split(/\s+/).filter(Boolean).join('.');
+}
+function suggestLogin(name,taken){
+  let b=translit(name)||'user';
+  if(b.length<3)b+='.uch';
+  b=b.slice(0,28);
+  const used=new Set(Object.values(ui.users).concat(taken||[]));
+  let l=b,i=2;
+  while(used.has(l)){l=b+i;i++}
+  return l;
+}
+function genPass(){
+  const A='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(r,x=>A[x%A.length]).join('');
+}
+
+/* ---------- screens before the journal ---------- */
+function authScreen(){
+  const sc=ui.screen;
+  if(sc==='boot')return '<div class="auth"><p class="mu">Загрузка…</p></div>';
+  if(sc==='login'){
+    let last='';try{last=localStorage.getItem('sch-login')||''}catch(_){}
+    return `<div class="auth"><h1>Журнал класса</h1><p class="sub mu">Русский язык. Войдите по логину и паролю.</p>
+    <form id="lf" class="card"><label>Логин<input id="lg-login" value="${e(last)}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Пароль<input id="lg-pass" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="auth-err" role="alert">${e(ui.msg||'')}</p>
+    <button class="btn" type="submit">Войти</button>
+    <button type="button" class="btn ghost sm" data-a="toRecover">Учитель забыл пароль</button></form>
+    <p class="sm mu">Ученикам логин и пароль выдаёт учитель.</p></div>`;
+  }
+  if(sc==='recover'){
+    return `<div class="auth"><h1>Восстановление</h1><p class="sub mu">Для учителя. Нужен код восстановления, который вы записали при первом входе.</p>
+    <form id="rf" class="card"><label>Логин учителя<input id="rc-login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Код восстановления<input id="rc-code" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" required></label>
+    <label>Новый пароль<input id="rc-p1" type="password" autocomplete="new-password" required></label>
+    <label>Новый пароль ещё раз<input id="rc-p2" type="password" autocomplete="new-password" required></label>
+    <p class="err" id="auth-err" role="alert"></p>
+    <button class="btn" type="submit">Задать новый пароль</button>
+    <button type="button" class="btn ghost sm" data-a="toLogin">Назад ко входу</button></form></div>`;
+  }
+  if(sc==='first'){
+    return `<div class="auth"><h1>Первый вход</h1><p class="sub mu">Задайте свой логин и пароль. Временный пароль после этого перестанет работать.</p>
+    <form id="ff" class="card">${tmpPass?'':'<label>Временный пароль<input id="fi-cur" type="password" autocomplete="current-password" required></label>'}
+    <label>Новый логин<input id="fi-login" value="${e(SESS?SESS.login:'')}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Новый пароль (от 6 знаков)<input id="fi-p1" type="password" autocomplete="new-password" required></label>
+    <label>Новый пароль ещё раз<input id="fi-p2" type="password" autocomplete="new-password" required></label>
+    <p class="err" id="auth-err" role="alert"></p>
+    <button class="btn" type="submit">Сохранить и продолжить</button></form></div>`;
+  }
+  if(sc==='recovery')return recoCard(false);
+  return '';
+}
+function recoCard(overlay){
+  const inner=`<h2>Код восстановления</h2><p class="mt">Запишите этот код на бумагу или сохраните в надёжном месте. Он показывается один раз. Если забудете пароль, только по этому коду можно войти заново.</p>
+  <p class="reccode mt" id="rec-code">${e(ui.recovery||'')}</p>
+  <div class="sacts mt"><button class="btn sec" data-a="copyRec" type="button">Скопировать</button><button class="btn" data-a="recoDone" type="button">Я сохранил(а) код</button></div>`;
+  return overlay?`<div class="acct-ov"><div class="card">${inner}</div></div>`:`<div class="auth"><div class="card">${inner}</div></div>`;
+}
+function acctHtml(){
+  if(!ui.acct)return '';
+  if(ui.recovery)return recoCard(true);
+  return `<div class="acct-ov"><div class="card"><h2>Мой доступ</h2><p class="sm mu">Вы вошли как <b>${e(SESS.login)}</b>${can?' (учитель)':''}.</p>
+  <form id="af" class="mt"><label>Текущий пароль<input id="ac-cur" type="password" autocomplete="current-password" required></label>
+  ${can?`<label>Новый логин (если нужно)<input id="ac-nl" value="${e(SESS.login)}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>`:''}
+  <label>Новый пароль (пусто: не менять)<input id="ac-p1" type="password" autocomplete="new-password"></label>
+  <label>Новый пароль ещё раз<input id="ac-p2" type="password" autocomplete="new-password"></label>
+  ${can?'<label class="cb"><input type="checkbox" id="ac-rec"> Выдать новый код восстановления</label>':''}
+  <p class="err" id="acct-err" role="alert"></p>
+  <div class="sacts"><button class="btn" type="submit">Сохранить</button><button class="btn ghost" type="button" data-a="acctClose">Закрыть</button></div></form></div></div>`;
+}
+const setErr=(id,m)=>{const x=$('#'+id);if(x)x.textContent=m||''};
+const busy=(form,on)=>{const b=form&&form.querySelector('button[type=submit]');if(b)b.disabled=!!on};
+
+async function onSubmit(f){
+  const id=f.id;
+  if(id==='lf'){
+    const login=$('#lg-login').value.trim(),pass=$('#lg-pass').value;
+    setErr('auth-err','');busy(f,true);
+    try{
+      const r=await api('login',{login,password:pass});
+      TOKEN=r.token;tmpPass=pass;
+      try{localStorage.setItem('sch-token',TOKEN);localStorage.setItem('sch-login',login)}catch(_){}
+      ui.msg='';
+      await enter();
+    }catch(er){setErr('auth-err',er.message)}
+    busy(f,false);
+  }else if(id==='rf'){
+    const p1=$('#rc-p1').value,p2=$('#rc-p2').value;
+    if(p1!==p2){setErr('auth-err','Пароли не совпадают');return}
+    busy(f,true);setErr('auth-err','');
+    try{
+      const r=await api('recover',{login:$('#rc-login').value.trim(),code:$('#rc-code').value,new_password:p1});
+      TOKEN=r.token;tmpPass='';
+      try{localStorage.setItem('sch-token',TOKEN);localStorage.setItem('sch-login',r.login)}catch(_){}
+      ui.recovery=r.recovery;ui.screen='recovery';render();
+    }catch(er){setErr('auth-err',er.message)}
+    busy(f,false);
+  }else if(id==='ff'){
+    const p1=$('#fi-p1').value,p2=$('#fi-p2').value,cur=tmpPass||($('#fi-cur')?$('#fi-cur').value:'');
+    if(p1!==p2){setErr('auth-err','Пароли не совпадают');return}
+    busy(f,true);setErr('auth-err','');
+    try{
+      const r=await api('chpass',{current:cur,new_login:$('#fi-login').value.trim(),new_password:p1});
+      TOKEN=r.token;tmpPass='';
+      try{localStorage.setItem('sch-token',TOKEN);localStorage.setItem('sch-login',r.login)}catch(_){}
+      ui.recovery=r.recovery||null;
+      if(SESS){SESS.login=r.login}
+      ui.screen=ui.recovery?'recovery':'app';
+      if(!ui.recovery)await enter();else render();
+    }catch(er){setErr('auth-err',er.message)}
+    busy(f,false);
+  }else if(id==='af'){
+    const p1=$('#ac-p1').value,p2=$('#ac-p2').value,nl=$('#ac-nl')?$('#ac-nl').value.trim():'';
+    if(p1!==p2){setErr('acct-err','Пароли не совпадают');return}
+    const body={current:$('#ac-cur').value};
+    if(p1)body.new_password=p1;
+    if(can&&nl&&nl.toLowerCase()!==SESS.login)body.new_login=nl;
+    if(can&&$('#ac-rec')&&$('#ac-rec').checked)body.recovery=true;
+    if(!body.new_password&&!body.new_login&&!body.recovery){setErr('acct-err','Ничего не изменено');return}
+    if(!body.new_password&&!body.new_login&&body.recovery){body.new_password=body.current}
+    busy(f,true);setErr('acct-err','');
+    try{
+      const r=await api('chpass',body);
+      TOKEN=r.token;
+      try{localStorage.setItem('sch-token',TOKEN);localStorage.setItem('sch-login',r.login)}catch(_){}
+      SESS.login=r.login;
+      if(r.recovery){ui.recovery=r.recovery}else{ui.acct=false;toast('Сохранено')}
+      render();
+    }catch(er){if(fail(er))return;setErr('acct-err',er.message)}
+    busy(f,false);
+  }
+}
+function recoDone(){
+  ui.recovery=null;
+  if(ui.screen==='recovery'){enter()}else{ui.acct=false;render()}
+}
+
+/* ---------- session ---------- */
+function apply(r){
+  S=r.data;rev=r.rev;
+  SESS={role:r.role,login:r.login,name:r.name,me:r.me||{}};
+  can=r.role==='teacher';
+  ui.who={};
+  if(!can&&SESS.me.class_id&&SESS.me.student_id)ui.who[SESS.me.class_id]=SESS.me.student_id;
+  if(can){
+    const d=lsGet('sch-draft');
+    if(d&&d.rev===rev&&d.s&&Array.isArray(d.s.classes)&&JSON.stringify(d.s)!==JSON.stringify(S)){S=d.s;ui.dirty=true;toast('Восстановлены несохранённые правки');scheduleSave()}
+  }
+  if(!S.classes.find(c=>c.id===ui.cls))ui.cls=null;
+}
+async function enter(){
+  try{
+    const r=await api('load');
+    apply(r);
+    if(r.must_change){ui.screen='first';render();return}
+    ui.screen='app';
+    if(!can)ui.tab=ui.tab==='cls'?'day':ui.tab;
+    render();
+    if(can)loadUsers();
+  }catch(er){
+    if(er.code==='auth'||er.status===401){toLogin('')}
+    else{ui.screen='login';ui.msg=er.message;render()}
+  }
+}
+function toLogin(msg){
+  TOKEN=null;SESS=null;can=false;tmpPass='';
+  try{localStorage.removeItem('sch-token')}catch(_){}
+  S={v:1,title:'Русский язык',classes:[]};ui.screen='login';ui.msg=msg||'';ui.dirty=false;ui.acct=false;ui.recovery=null;ui.users={};ui.fresh=[];ui.accEdit=null;ui.print=null;
+  render();
+}
+async function doLogout(){
+  if(can&&ui.dirty){await saveNow()}
+  toLogin('');
+}
+async function refresh(manual){
+  if(!TOKEN||ui.screen!=='app')return;
+  if(can&&ui.dirty&&!manual)return;
+  try{
+    const r=await api('load');
+    const keep=ui.dirty&&can&&!manual;
+    if(!keep){S=r.data;rev=r.rev;if(!S.classes.find(c=>c.id===ui.cls))ui.cls=null;ui.conflict=false;if(can){ui.dirty=false}}
+    render();
+    if(manual)toast('Обновлено');
+  }catch(er){if(!fail(er)&&manual)toast(er.message)}
+}
+
+/* ---------- saving ---------- */
+let saveT=0,inflight=false;
+function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveNow,2500)}
+async function saveNow(){
+  clearTimeout(saveT);
+  if(!can||!ui.dirty||ui.conflict)return;
+  if(inflight){saveT=setTimeout(saveNow,1200);return}
+  inflight=true;ui.saving=true;ui.saveErr='';renderBar();
+  const snap=JSON.stringify(S);
+  try{
+    const r=await api('save',{data:S,rev});
+    rev=r.rev;
+    if(JSON.stringify(S)===snap){ui.dirty=false;lsDel('sch-draft')}else{lsSet('sch-draft',{rev,s:S});scheduleSave()}
+  }catch(er){
+    if(!fail(er)){
+      if(er.code==='conflict'){ui.conflict=true}
+      else ui.saveErr='Не удалось сохранить: '+er.message
+    }
+  }
+  inflight=false;ui.saving=false;renderBar();
+}
+
+/* ---------- access management (teacher) ---------- */
+async function loadUsers(){
+  if(!can)return;
+  try{
+    const r=await api('users');
+    ui.users={};r.users.forEach(u=>{ui.users[u.student_id]=u.login});
+    if(ui.tab==='cls')render();
+  }catch(er){fail(er)}
+}
+async function accSave(sid){
+  const c=cls(),s=c&&c.students.find(x=>x.id===sid);if(!s)return;
+  const login=($('#ac-login').value||'').trim(),pass=($('#ac-pass').value||'').trim();
+  const had=ui.users[sid];
+  if(!had&&(!login||!pass)){toast('Впишите логин и пароль');return}
+  if(!pass&&login===had){toast('Ничего не изменено');return}
+  toast('Сохраняю…');
+  try{
+    await saveNow();
+    if(ui.dirty){toast('Сначала нужно сохранить журнал');return}
+    const r=await api('setUser',{class_id:c.id,student_id:sid,login,password:pass});
+    ui.users[sid]=r.login;ui.accEdit=null;
+    if(pass){ui.fresh=ui.fresh.filter(f=>f.sid!==sid);ui.fresh.push({sid,cls:c.name,name:s.name,login:r.login,password:pass})}
+    render();
+    toast(pass?'Готово. Пароль виден в «Листке с паролями» до обновления страницы':'Логин изменён');
+  }catch(er){if(!fail(er))toast(er.message)}
+}
+async function accDel(sid){
+  const login=ui.users[sid];if(!login)return;
+  try{
+    await api('delUser',{login});
+    delete ui.users[sid];ui.accEdit=null;ui.fresh=ui.fresh.filter(f=>f.sid!==sid);
+    render();toast('Доступ убран');
+  }catch(er){if(!fail(er))toast(er.message)}
+}
+async function bulkAcc(){
+  const c=cls();if(!c)return;
+  const todo=c.students.filter(s=>!ui.users[s.id]);
+  if(!todo.length)return;
+  toast('Создаю доступы…');
+  try{
+    await saveNow();
+    if(ui.dirty){toast('Сначала нужно сохранить журнал');return}
+    const taken=[],items=todo.map(s=>{const l=suggestLogin(s.name,taken);taken.push(l);return {class_id:c.id,student_id:s.id,login:l,password:genPass()}});
+    let okN=0,bad=0;
+    for(let i=0;i<items.length;i+=10){
+      const chunk=items.slice(i,i+10);
+      const r=await api('bulkUsers',{items:chunk});
+      r.results.forEach(x=>{
+        const it=chunk.find(y=>y.student_id===x.student_id),s=c.students.find(y=>y.id===x.student_id);
+        if(x.ok&&it&&s){okN++;ui.users[s.id]=it.login;ui.fresh=ui.fresh.filter(f=>f.sid!==s.id);ui.fresh.push({sid:s.id,cls:c.name,name:s.name,login:it.login,password:it.password})}
+        else bad++;
+      });
+    }
+    render();
+    if(okN)openPrint('access');
+    if(bad)toast('Не удалось создать доступ для '+bad+'. Создайте их по одному.');
+  }catch(er){if(!fail(er))toast(er.message)}
+}
+
+/* ---------- files ---------- */
+const fileUrls={};
+async function fileUrl(id){
+  if(fileUrls[id])return fileUrls[id];
+  const r=await api('fget',{id});
+  const bin=atob(r.data),u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u8],{type:r.type}));
+  fileUrls[id]={url,name:r.name,type:r.type};
+  return fileUrls[id];
+}
+async function openFile(id){
+  const w=window.open('about:blank','_blank');
+  try{
+    const f=await fileUrl(id);
+    if(w&&!w.closed){w.location.href=f.url}
+    else{const a=D.createElement('a');a.href=f.url;a.download=f.name;D.body.appendChild(a);a.click();a.remove()}
+  }catch(er){if(w)w.close();if(!fail(er))toast(er.message||'Не удалось открыть файл')}
+}
+function hydrateImages(){
+  D.querySelectorAll('img[data-fid]').forEach(img=>{
+    const id=img.dataset.fid;
+    if(img.getAttribute('src'))return;
+    if(fileUrls[id]){img.src=fileUrls[id].url;return}
+    fileUrl(id).then(f=>{D.querySelectorAll('img[data-fid="'+id+'"]').forEach(x=>{x.src=f.url})}).catch(()=>{});
+  });
+}
+
+/* ---------- render + wiring ---------- */
+let lastBar='';
+function renderBar(){
+  const b=$('#bar');
+  let html='';
+  if(ui.screen==='app'&&can&&!ui.print){
+    if(ui.conflict)html='<div class="in"><span>Журнал изменён на другом устройстве. Ваши последние правки не сохранены.</span><span class="sacts"><button class="btn" data-a="reload">Загрузить заново</button></span></div>';
+    else if(ui.saving)html='<div class="in"><span>Сохраняю…</span></div>';
+    else if(ui.saveErr)html=`<div class="in"><span>${e(ui.saveErr)}</span><span class="sacts"><button class="btn" data-a="saveNow">Повторить</button></span></div>`;
+    else if(ui.dirty)html='<div class="in"><span>Есть несохранённые изменения. Сохраню сам через пару секунд.</span><span class="sacts"><button class="btn sm" data-a="saveNow">Сохранить сейчас</button></span></div>';
+  }
+  if(!html){b.hidden=true;lastBar='';return}
+  if(html!==lastBar){b.innerHTML=html;lastBar=html}
+  b.hidden=false;
+}
+function render(){
+  const y=window.scrollY,app=$('#app');
+  if(ui.screen!=='app'){
+    app.hidden=false;$('#printov').hidden=true;$('#acct').innerHTML='';
+    app.innerHTML=authScreen();renderBar();
+    const f=app.querySelector('input:not([value=""]):not([type=password])')||app.querySelector('input');
+    if(f&&!f.value)try{f.focus()}catch(_){}
+    return;
+  }
+  const c=cls();
+  if(c)ui.cls=c.id;
+  if(ui.tab==='cls'&&!ed())ui.tab='day';
+  app.innerHTML=header()+(c?classBar(c)+body(c):emptyAll());
+  $('#acct').innerHTML=acctHtml();
+  showPrint();renderBar();hydrateImages();
+  if(!ui.print)window.scrollTo(0,y);
+}
+D.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-a]');
+  if(!b||b.disabled)return;
+  if(b.tagName==='A')ev.preventDefault();
+  act(b.dataset.a,b.dataset);
+});
+D.addEventListener('change',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.f)field(t)});
+D.addEventListener('submit',ev=>{ev.preventDefault();onSubmit(ev.target)});
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)refresh(false)});
+window.addEventListener('beforeunload',ev=>{if(can&&ui.dirty){ev.preventDefault();ev.returnValue=''}});
+
+(function boot(){
+  render();
+  if(TOKEN)enter();else{ui.screen='login';render()}
+})();
+})();
+
+</script>
+</body>
+</html>
